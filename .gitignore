@@ -5,3 +5,6 @@ ml_dl_from_scratch.egg-info
 .ruff_cache
 __pycache__
 .pyc
+.gif
+.csv
+.keras

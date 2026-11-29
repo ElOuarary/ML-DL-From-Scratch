@@ -12,6 +12,8 @@ Step = namedtuple(
     "Step", field_names=("state", "action", "reward", "next_state", "continue_mask")
 )
 
+ENV = "LunarLander-v3"
+
 class NoiseDense(keras.Layer):
     def __init__(self, units, activation=None, **kwargs):
         super(NoiseDense, self).__init__(**kwargs)
@@ -68,7 +70,7 @@ class DuelingDQN(keras.Model):
                 NoiseDense(256, activation="relu"),
             ])
             self.state_val_head = keras.layers.Dense(1)
-            self.action_adv_head = keras.layers.Dense(self.action_space * self.n_atoms)
+            self.action_adv_head = keras.layers.Dense(self.action_space)
 
             self.softmax = keras.activations.softmax
 
@@ -343,10 +345,10 @@ def main():
     # How to link the experience gathering with this object
     buffer = PrioritezReplayBuffer(buffer_size, proba_alpha, beta_start, beta_steps)
 
-    env = gym.make("LunarLander-v3")
-    test_env = gym.make_vec("LunarLander-v3", num_envs=20)
+    env = gym.make(ENV)
+    test_env = gym.make_vec(ENV, num_envs=20)
 
-    model = DuelingDQN(env.observation_space.shape, 4)
+    model = DuelingDQN(env.observation_space.shape, 4, N_ATOMS)
     model(env.observation_space.sample()[np.newaxis])
 
     tg_model = keras.models.clone_model(model)
@@ -356,8 +358,8 @@ def main():
     agent = Agent(env, gamma, model, tg_model, optimizer, n_steps, buffer)
 
     current_time = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
-    train_logs_dir = "logs/dqn/LunarLander/train/" + current_time
-    test_logs_dir = "logs/dqn/LunarLander/test/" + current_time
+    train_logs_dir = f"logs/dqn/{ENV}/train/" + current_time
+    test_logs_dir = f"logs/dqn/{ENV}/test/" + current_time
 
     train_summary_writer = tf.summary.create_file_writer(train_logs_dir)
     test_summary_writer = tf.summary.create_file_writer(test_logs_dir)
